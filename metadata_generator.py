@@ -343,7 +343,17 @@ def spin_motivational_metadata(
     clean_speaker = speaker_name.strip() if speaker_name else "Nilda Chiaraviglio"
     is_spanish = bool(re.search(r'[áéíóúñ¿¡]', f"{original_title} {original_description} {transcript}", re.IGNORECASE)) or any(w in f"{original_title.lower()} {transcript[:200].lower()}" for w in [" en ", " de ", " la ", " el ", " tu ", " que ", " como ", " para "])
 
+    def _derive_thumbnail_hook(title_text: str) -> str:
+        core = title_text.split("|")[0].strip()
+        words = [w for w in core.replace(":", "").replace("...", "").split() if len(w) > 1]
+        if len(words) >= 4:
+            return " ".join(words[:4]).upper()
+        if words:
+            return " ".join(words).upper()
+        return "VERDAD PSICOLÓGICA"
+
     def _fallback_spin():
+        topic_core = original_title.split("|")[0].strip() if original_title else "el amor propio y las relaciones conscientes"
         if is_spanish:
             templates = [
                 f"Lo Que Toda Mujer Fuerte Debe Aprender a Soltar | {clean_speaker}",
@@ -352,9 +362,9 @@ def spin_motivational_metadata(
                 f"Cuando Aprendes a Amarte, Todo en Tu Vida Cambia | {clean_speaker}",
                 f"Lo Que Nadie Te Dice Sobre Sanar Tus Relaciones | {clean_speaker}",
             ]
-            spun_title = truncate_title(random.choice(templates), max_length=70)
+            spun_title = truncate_title(original_title if original_title else random.choice(templates), max_length=75)
             spun_desc = (
-                f"Reflexión profunda de {clean_speaker} sobre psicología femenina, amor propio, relaciones de pareja y madurez emocional.\n\n"
+                f"En esta charla sobre «{topic_core}», {clean_speaker} analiza las claves psicológicas para fortalecer tu amor propio, poner límites sanos y transformar tus relaciones.\n\n"
                 f"\"El amor propio no es egoísmo; es la base para amar y ser amada sin perder tu dignidad ni rogar afecto.\"\n\n"
                 f"Voz / Especialista: {clean_speaker}\n"
                 f"Canal: Sabiduría Femenina\n\n"
@@ -377,7 +387,7 @@ def spin_motivational_metadata(
                 "mujeres que viven solas",
                 "crecimiento personal",
             ]
-            hook = "APRENDE A SOLTAR"
+            hook = _derive_thumbnail_hook(original_title)
         else:
             templates = [
                 f"The Psychological Truth Every Strong Woman Needs | {clean_speaker}",
@@ -495,7 +505,7 @@ def spin_motivational_metadata(
             desc = tag_line + desc.strip()
         tags = data.get("tags", [clean_speaker.lower(), "sabiduria femenina", "psicologia femenina", "amor propio", "relaciones de pareja"])
         cat = data.get("category", "Education")
-        hook = data.get("thumbnail_hook") or "APRENDE A SOLTAR"
+        hook = data.get("thumbnail_hook") or _derive_thumbnail_hook(title)
 
         print(f"[metadata_generator] Spun altered title: \"{title}\" (from \"{original_title[:45]}...\")")
         return {
