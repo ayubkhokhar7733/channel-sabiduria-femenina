@@ -1,0 +1,26 @@
+name: Update Scheduled Videos Thumbnails & Descriptions
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update-scheduled:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Google API dependencies
+        run: pip install google-api-python-client google-auth google-auth-oauthlib
+
+      - name: Update scheduled videos (1-min gap)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python update_scheduled_videos.py
